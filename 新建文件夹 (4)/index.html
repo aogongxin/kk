@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>kk之家 · 社区模板</title>
+  <meta name="description" content="小型社区模板：资源/预警/项目/科普/币圈，含首页、索引、发布中心、管理台与帖子详情页。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body class="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+  <!-- 顶部栏 -->
+  <header class="sticky top-0 z-30 backdrop bg-white/70 dark:bg-zinc-900/70 backdrop-blur border-b border-zinc-200/60 dark:border-zinc-800/60">
+    <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-fuchsia-600"></div>
+        <a href="#/" class="font-extrabold tracking-tight text-lg">kk之家</a>
+      </div>
+      <nav class="hidden sm:flex items-center gap-2">
+        <a data-route="home" class="px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800" href="#/">首页</a>
+        <a data-route="index" class="px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800" href="#/index">索引</a>
+        <a data-route="submit" class="px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800" href="#/submit">发布中心</a>
+        <a data-route="admin" class="px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800" href="#/admin">管理台</a>
+        <a data-route="about" class="px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800" href="#/about">关于</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" title="切换主题" class="px-2 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 text-sm">🌓</button>
+        <button class="sm:hidden px-2 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800" id="menuBtn">☰</button>
+      </div>
+    </div>
+    <!-- 移动菜单 -->
+    <div id="mobileMenu" class="sm:hidden block border-t border-zinc-200 dark:border-zinc-800">
+
+      <div class="container mx-auto px-4 py-2 flex gap-2 flex-wrap">
+        <a class="px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800" href="#/">首页</a>
+        <a class="px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800" href="#/index">索引</a>
+        <a class="px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800" href="#/submit">发布中心</a>
+        <a class="px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800" href="#/admin">管理台</a>
+        <a class="px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800" href="#/about">关于</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体容器 -->
+  <main class="container mx-auto px-4 py-8">
+    <!-- 搜索与固定标签区（首页） -->
+    <section id="searchBar" class="space-y-3">
+      <div class="flex flex-col md:flex-row gap-3 md:items-center">
+        <div class="relative flex-1">
+          <input id="q" type="search" placeholder="搜索标题、标签、正文…" class="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 px-4 py-3 pr-10" />
+          <span class="absolute right-3 top-2.5 text-zinc-400">⌘K</span>
+        </div>
+        <div class="flex gap-2">
+          <button id="clearBtn" class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800">清空</button>
+        </div>
+      </div>
+      <!-- 固定标签，不随发帖标签增加 -->
+      <div id="tagChips" class="flex flex-wrap gap-2">
+        <button data-tag="全部"  class="chip px-3 py-1.5 rounded-2xl text-sm">全部</button>
+        <button data-tag="资源"  class="chip px-3 py-1.5 rounded-2xl text-sm">资源</button>
+        <button data-tag="预警"  class="chip px-3 py-1.5 rounded-2xl text-sm">预警</button>
+        <button data-tag="项目"  class="chip px-3 py-1.5 rounded-2xl text-sm">项目</button>
+        <button data-tag="科普"  class="chip px-3 py-1.5 rounded-2xl text-sm">科普</button>
+        <button data-tag="币圈"  class="chip px-3 py-1.5 rounded-2xl text-sm">币圈</button>
+      </div>
+    </section>
+
+    <!-- 首页列表区 -->
+    <section id="listSection" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- 分页 -->
+    <div class="mt-6 flex items-center justify-between" id="paginator"></div>
+
+    <!-- 索引页容器（按标签/分类归档） -->
+    <section id="indexSection" class="hidden mt-10"></section>
+
+    <!-- 发布中心（摘要后插入图片，最多3张） -->
+    <section id="submitSection" class="hidden mt-4">
+      <form id="submitForm" class="space-y-4 max-w-2xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm mb-1">分类</label>
+            <select name="category" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 px-3 py-2">
+              <option value="资源">资源</option>
+              <option value="预警">预警</option>
+              <option value="项目">项目</option>
+              <option value="科普">科普</option>
+              <option value="币圈">币圈</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm mb-1">标题</label>
+          <input required name="title" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 px-3 py-2" placeholder="写个标题" />
+        </div>
+        <div>
+          <label class="block text-sm mb-1">标签（用逗号分隔）</label>
+          <input name="tags" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 px-3 py-2" placeholder="如：合约, 空投（不会自动加入首页那一排）" />
+        </div>
+        <div>
+          <label class="block text-sm mb-1">摘要</label>
+          <textarea required name="summary" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 px-3 py-2" rows="3" placeholder="一句话概述"></textarea>
+        </div>
+        <!-- 新：插入图片（最多3张） -->
+        <div>
+          <label class="block text-sm mb-1">插入图片（最多3张，可选）</label>
+          <input id="images" name="images" type="file" accept="image/*" multiple class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 px-3 py-2" />
+          <div id="imagePreview" class="mt-2 grid grid-cols-3 gap-2"></div>
+          <p class="text-xs text-zinc-500">* 仅本地预览与保存；上线后建议转存到对象存储。</p>
+        </div>
+        <div>
+          <label class="block text-sm mb-1">正文</label>
+          <textarea name="content" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 px-3 py-2" rows="6" placeholder="详细描述，支持换行"></textarea>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 px-4 py-2" type="submit">发布（保存到本机）</button>
+          <span class="text-xs text-zinc-500">* 未接后端。要上线可改成 POST 到你的 API。</span>
+        </div>
+      </form>
+
+      <div class="mt-10">
+        <h3 class="font-semibold mb-2">我的本地发布（仅自己可见）</h3>
+        <div id="mySubmissions" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- 帖子详情页（独立路由 #/post/<id>；评论表单置顶） -->
+    <section id="postSection" class="hidden">
+      <div class="max-w-3xl mx-auto">
+        <div class="mb-4 flex items-center justify-between">
+          <a href="#/" class="text-sm underline">← 返回首页</a>
+          <div class="text-xs text-zinc-500" id="postBreadcrumb"></div>
+        </div>
+        <h1 id="postTitle" class="text-2xl font-bold leading-tight"></h1>
+        <div id="postMeta" class="mt-1 text-sm text-zinc-500"></div>
+
+        <!-- 评论表单在最前面 -->
+       
+
+        <!-- 正文与图片（在评论表单后） -->
+        <article class="mt-6 prose prose-zinc dark:prose-invert max-w-none">
+          <p id="postSummary" class="text-zinc-700 dark:text-zinc-300"></p>
+          <div id="postImages" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="postContent" class="mt-4 whitespace-pre-wrap text-zinc-800 dark:text-zinc-200"></div>
+        </article>
+ <div class="mt-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 bg-white/60 dark:bg-zinc-900/60">
+          <h3 class="font-semibold mb-3">发表评论</h3>
+          <form id="postCommentForm" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="pcAuthor" class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-3 py-2" placeholder="昵称（可选）" />
+            </div>
+            <textarea id="pcContent" class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 px-3 py-2" rows="4" placeholder="写点什么…" required></textarea>
+            <div class="flex items-center gap-2">
+              <button type="submit" class="rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 px-4 py-2">发表</button>
+              <span id="pcHint" class="text-xs text-zinc-500"></span>
+            </div>
+          </form>
+        </div>
+        <!-- 评论列表（正文后） -->
+        <div class="mt-8">
+          <h3 class="font-semibold mb-2">全部评论</h3>
+          <div id="postCommentsList" class="space-y-3"></div>
+        </div>
+        
+      </div>
+    </section>
+
+    <!-- 管理台（含评论管理） -->
+    <section id="adminSection" class="hidden mt-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2">
+          <h3 class="font-semibold mb-2">待审核</h3>
+          <div id="pendingList" class="space-y-2"></div>
+          <h3 class="font-semibold mt-6 mb-2">全部帖子</h3>
+          <div id="adminPosts" class="space-y-2"></div>
+        </div>
+        <aside class="space-y-6">
+          <div>
+            <h3 class="font-semibold mb-2">统计</h3>
+            <ul id="stats" class="text-sm space-y-1"></ul>
+          </div>
+          <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 bg-white/60 dark:bg-zinc-900/60">
+            <h3 class="font-semibold mb-3">评论管理</h3>
+            <div class="flex gap-2 mb-3">
+              <input id="adminCommentSearch" class="flex-1 rounded-xl border border-zinc-200 dark:border-zinc-800 px-3 py-2" placeholder="按帖子标题/作者/内容搜索…" />
+              <button id="adminCommentClear" class="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800">清空</button>
+            </div>
+            <div class="overflow-auto max-h-[60vh]">
+              <table class="w-full text-sm">
+                <thead class="text-zinc-500">
+                  <tr>
+                    <th class="text-left py-2 pr-2">帖子</th>
+                    <th class="text-left py-2 pr-2">作者</th>
+                    <th class="text-left py-2 pr-2">时间</th>
+                    <th class="text-left py-2 pr-2">内容</th>
+                    <th class="text-left py-2">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="adminComments"></tbody>
+              </table>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 关于页容器 -->
+    <section id="aboutSection" class="hidden prose prose-zinc dark:prose-invert max-w-none">
+      <h2>关于</h2>
+      <p>这是一个 <strong>纯前端静态站</strong> 模板：面向小型社区的资源/预警/项目/科普/币圈发布、分享与避雷贴。包含首页、索引、发布中心、管理台、以及独立的帖子详情页（评论表单置顶）。</p>
+    </section>
+  </main>
+
+  <!-- 外部脚本（后续我会给你 JS 实现） -->
+  <script src="./app.js"></script>
+</body>
+</html>
